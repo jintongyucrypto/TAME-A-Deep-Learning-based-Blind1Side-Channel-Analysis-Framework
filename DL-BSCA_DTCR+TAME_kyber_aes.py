@@ -148,26 +148,26 @@ for i in range(len(var_t)):
         var_noise = var_t[i]
 print("Var noise: ", var_noise)
 
-joint_hw_train = P_train * (num_bits + 1) + Y_train
-joint_hw_test = P_test * (num_bits + 1) + Y_test
+joint_hw_train = P_train.astype(np.uint16) * (num_bits + 1) + Y_train.astype(np.uint16)
+joint_hw_test = P_test.astype(np.uint16) * (num_bits + 1) + Y_test.astype(np.uint16)
 
 print("labeling_type is:", labeling_type)
 _dtcr_clusters_path = root_results + f"Mixture_DTCR_clusters_{dataset}_{poi_selection_mode}_{num_poi}.npy"
 _dtcr_dists_path    = root_results + f"Mixture_DTCR_dists_{dataset}_{poi_selection_mode}_{num_poi}.npy"
-_label_cached   = os.path.exists(root_results + f"{labeling_type}_empirical_hw_{dataset}_{poi_selection_mode}_{num_poi}.npy")
+_label_cached   = os.path.exists(root_results + f"{labeling_type}_empirical_hw_{dataset}_{poi_selection_mode}_{num_poi}_v2.npy")
 _cluster_cached = (labeling_type != 'Mixture_DTCR' or val_source != 'dtcr_center'
                    or (os.path.exists(_dtcr_clusters_path) and os.path.exists(_dtcr_dists_path)))
 
 if _label_cached and _cluster_cached:
     combined_hws = np.load(
-        root_results + f"{labeling_type}_empirical_hw_{dataset}_{poi_selection_mode}_{num_poi}.npy")
+        root_results + f"{labeling_type}_empirical_hw_{dataset}_{poi_selection_mode}_{num_poi}_v2.npy")
     solo_hw_p, solo_hw_y = joint_hw_to_two_dim(combined_hws, num_bits + 1)
 
 else:
     if labeling_type == 'LingeLabel':
         solo_hw_p, solo_hw_y = Linge_label_methodology(X_train, poi_m[0], poi_y[0], num_bits)
         combined_hws = solo_hw_p * (num_bits + 1) + solo_hw_y
-        np.save((root_results + f"{labeling_type}_empirical_hw_{dataset}_{poi_selection_mode}_{num_poi}.npy"),
+        np.save((root_results + f"{labeling_type}_empirical_hw_{dataset}_{poi_selection_mode}_{num_poi}_v2.npy"),
                 combined_hws)
     elif labeling_type == 'ClavierLabel':
         solo_hw_p, solo_hw_y = LinearRegression_VarianceAnalysis(X_train[:, poi_m[0]],
@@ -175,7 +175,7 @@ else:
                                                                  num_bits, variance_noise=var_noise)
 
         combined_hws = solo_hw_p * (num_bits + 1) + solo_hw_y
-        np.save((root_results + f"{labeling_type}_empirical_hw_{dataset}_{poi_selection_mode}_{num_poi}.npy"),
+        np.save((root_results + f"{labeling_type}_empirical_hw_{dataset}_{poi_selection_mode}_{num_poi}_v2.npy"),
                 combined_hws)
     elif labeling_type == 'Mixture':
         print("n_clusters: ", n_clusters)
@@ -200,13 +200,13 @@ else:
 
         empirical_hws = Linge_Clustering(avg_y, avg_m, n_clusters, dataset)
 
-        cluster_hw = np.zeros(X_train_joint.shape[0], dtype="uint8")
+        cluster_hw = np.zeros(X_train_joint.shape[0], dtype=np.uint16)
         for cluster in range(n_clusters):
             new_label = empirical_hws[cluster]
             for i in range(X_train.shape[0]):
                 if clusters_joint[i] == cluster:
                     cluster_hw[i] = new_label
-        np.save((root_results + f"{labeling_type}_empirical_hw_{dataset}_{poi_selection_mode}_{num_poi}.npy"),
+        np.save((root_results + f"{labeling_type}_empirical_hw_{dataset}_{poi_selection_mode}_{num_poi}_v2.npy"),
                 cluster_hw)
         combined_hws = cluster_hw
         solo_hw_p, solo_hw_y = joint_hw_to_two_dim(combined_hws, num_bits + 1)
@@ -518,12 +518,12 @@ else:
 
         empirical_hws = Linge_Clustering(avg_y, avg_m, n_clusters, dataset)
 
-        cluster_hw = np.zeros(X_train_joint.shape[0], dtype="uint8")
+        cluster_hw = np.zeros(X_train_joint.shape[0], dtype=np.uint16)
         for cluster in range(n_clusters):
             new_label = empirical_hws[cluster]
             cluster_hw[clusters_joint == cluster] = new_label
 
-        np.save((root_results + f"{labeling_type}_empirical_hw_{dataset}_{poi_selection_mode}_{num_poi}.npy"),
+        np.save((root_results + f"{labeling_type}_empirical_hw_{dataset}_{poi_selection_mode}_{num_poi}_v2.npy"),
                 cluster_hw)
         combined_hws = cluster_hw
         solo_hw_p, solo_hw_y = joint_hw_to_two_dim(combined_hws, num_bits + 1)
@@ -664,7 +664,7 @@ for loss_type in ["CCE"]:
     generate_or_load = "load"
 
     _pred_cache_path = (trained_model_root +
-                        f"predictions_{labeling_type}_{loss_type}_{nb_val}_{dropout}_{model_idx}.npy")
+                        f"predictions_{labeling_type}_{loss_type}_{nb_val}_{dropout}_{model_idx}_v2.npy")
 
     if os.path.exists(_pred_cache_path):
         print(f"[Cache] 加载已缓存的预测结果，跳过 DNN 推理: {_pred_cache_path}")
