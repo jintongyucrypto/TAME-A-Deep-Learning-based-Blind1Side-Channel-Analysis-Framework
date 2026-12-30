@@ -133,9 +133,9 @@ joint_hw_train = P1_train * (num_bits + 1) * (num_bits + 1) + P2_train * (num_bi
 joint_hw_test = P1_test * (num_bits + 1) * (num_bits + 1) + P2_test * (num_bits + 1) + Y_test
 
 print("labeling_type is:", labeling_type)
-if os.path.exists(root_results + f"{labeling_type}_empirical_hw_{dataset}_{poi_selection_mode}_{num_poi}.npy"):
+if os.path.exists(root_results + f"{labeling_type}_empirical_hw_{dataset}_{poi_selection_mode}_{num_poi}_v2.npy"):
     combined_hws = np.load(
-        root_results + f"{labeling_type}_empirical_hw_{dataset}_{poi_selection_mode}_{num_poi}.npy")
+        root_results + f"{labeling_type}_empirical_hw_{dataset}_{poi_selection_mode}_{num_poi}_v2.npy")
     solo_hw_p1, solo_hw_p2, solo_hw_y = joint_hw_to_three_dim(combined_hws)
 
 else:
@@ -146,14 +146,14 @@ else:
                                                                                     num_bits, var_noise=var_noise)
 
         combined_hws = solo_hw_p1 * (num_bits + 1) * (num_bits + 1) + solo_hw_p2 * (num_bits + 1) + solo_hw_y
-        np.save((root_results + f"{labeling_type}_empirical_hw_{dataset}_{poi_selection_mode}_{num_poi}.npy"),
+        np.save((root_results + f"{labeling_type}_empirical_hw_{dataset}_{poi_selection_mode}_{num_poi}_v2.npy"),
                 combined_hws)
 
     elif labeling_type == 'LingeLabel':
         solo_hw_p1, solo_hw_p2, solo_hw_y = Linge_label_methodology_Ascon(X_train, poi_m1[0], poi_m2[0], poi_y[0],
                                                                           num_bits)
         combined_hws = solo_hw_p1 * (num_bits + 1) * (num_bits + 1) + solo_hw_p2 * (num_bits + 1) + solo_hw_y
-        np.save((root_results + f"{labeling_type}_empirical_hw_{dataset}_{poi_selection_mode}_{num_poi}.npy"),
+        np.save((root_results + f"{labeling_type}_empirical_hw_{dataset}_{poi_selection_mode}_{num_poi}_v2.npy"),
                 combined_hws)
 
     elif labeling_type == 'Mixture':
@@ -187,7 +187,7 @@ else:
             for i in range(X_train.shape[0]):
                 if clusters_joint[i] == cluster:
                     cluster_hw[i] = new_label
-        np.save((root_results + f"{labeling_type}_empirical_hw_{dataset}_{poi_selection_mode}_{num_poi}.npy"), cluster_hw)
+        np.save((root_results + f"{labeling_type}_empirical_hw_{dataset}_{poi_selection_mode}_{num_poi}_v2.npy"), cluster_hw)
         combined_hws = cluster_hw
         solo_hw_p1, solo_hw_p2, solo_hw_y = joint_hw_to_three_dim(combined_hws)
 
@@ -500,12 +500,12 @@ else:
 
         empirical_hws = Linge_Clustering_Ascon(avg_m1, avg_m2, avg_y, mean)
 
-        cluster_hw = np.zeros(X_train_joint.shape[0], dtype="uint8")
+        cluster_hw = np.zeros(X_train_joint.shape[0], dtype=np.uint16)
         for cluster in range(n_clusters):
             new_label = empirical_hws[cluster]
             cluster_hw[clusters_joint == cluster] = new_label
 
-        np.save((root_results + f"{labeling_type}_empirical_hw_{dataset}_{poi_selection_mode}_{num_poi}.npy"),
+        np.save((root_results + f"{labeling_type}_empirical_hw_{dataset}_{poi_selection_mode}_{num_poi}_v2.npy"),
                 cluster_hw)
         combined_hws = cluster_hw
         solo_hw_p1, solo_hw_p2, solo_hw_y = joint_hw_to_three_dim(combined_hws)
@@ -649,7 +649,7 @@ for loss_type in ["CCE"]:
     generate_or_load = "load"
 
     _pred_cache_path = (trained_model_root +
-                        f"predictions_{labeling_type}_{loss_type}_{nb_val}_{dropout}_{model_idx}.npy")
+                        f"predictions_{labeling_type}_{loss_type}_{nb_val}_{dropout}_{model_idx}_v2.npy")
 
     if os.path.exists(_pred_cache_path):
         print(f"[Cache] 加载已缓存的预测结果，跳过 DNN 推理: {_pred_cache_path}")
