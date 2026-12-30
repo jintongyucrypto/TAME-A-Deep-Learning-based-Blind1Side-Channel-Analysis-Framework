@@ -7,16 +7,16 @@ This note clarifies an identifiability limit of the Ascon theoretical distributi
 The released [Phase 1 implementation](src/Phase_1_create_hypothetical_model_distribution.py) enumerates every pair of 8-bit inputs $(m_1,m_2)$ for each candidate key byte $k$. For target byte index 0 it uses $IV_0=\texttt{0x80}$ and constructs
 
 $$
-H_k(a,b,c)=\Pr\bigl(\operatorname{HW}(m_1)=a,\operatorname{HW}(m_2)=b,\operatorname{HW}(y)=c\mid k\bigr),
+H_k(a,b,c)=\Pr\bigl(\mathrm{HW}(m_1)=a,\mathrm{HW}(m_2)=b,\mathrm{HW}(y)=c\mid k\bigr),
 $$
 
 where the probability is over the uniformly enumerated input pairs and
 
 $$
-y=m_1\oplus m_2\oplus(IV_0\mathbin{\&}k)\oplus(m_2\mathbin{\&}k)\oplus k.
+y=m_1\oplus m_2\oplus(IV_0\wedge k)\oplus(m_2\wedge k)\oplus k.
 $$
 
-All values are 8-bit. Equivalently, $y=m_1\oplus(m_2\mathbin{\&}\neg k)\oplus(k\mathbin{\&}\neg IV_0)$, with complements restricted to 8 bits.
+All values are 8-bit. Equivalently, $y=m_1\oplus(m_2\wedge\neg k)\oplus(k\wedge\neg IV_0)$, with complements restricted to 8 bits.
 
 ## Equivalence classes
 
@@ -24,10 +24,10 @@ Permuting the seven bit positions where $IV_0$ is zero preserves the Hamming wei
 
 $$
 k\sim k'\quad\Longleftrightarrow\quad
-(k\mathbin{\&}\texttt{0x80})=(k'\mathbin{\&}\texttt{0x80})
+(k\wedge\texttt{0x80})=(k'\wedge\texttt{0x80})
 \quad\text{and}\quad
-\operatorname{HW}(k\mathbin{\&}\texttt{0x7F})
-=\operatorname{HW}(k'\mathbin{\&}\texttt{0x7F}).
+\mathrm{HW}(k\wedge\texttt{0x7F})
+=\mathrm{HW}(k'\wedge\texttt{0x7F}).
 $$
 
 The 256 candidate bytes therefore yield only $2\times8=16$ distinct theoretical distributions. In the fixed-key Ascon experiment, the target byte at index 0 is 0x85. Its most significant bit is 1 and its lower seven bits have Hamming weight 2, giving an equivalence class of $\binom{7}{2}=21$ candidates: 0x85 and 20 others. These candidates have exactly equal distributions, even after enumerating all $256^2$ input pairs.
