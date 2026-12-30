@@ -50,8 +50,6 @@ The following self-contained check compares integer histograms and reproduces th
 
 ## Interpretation of the Ascon GE results
 
-For the paper's Ascon GE results, a candidate in the correct key's equivalence class is counted as successful. The reported Ascon GE should therefore be read as recovery of the correct **equivalence class**, not proof that the model uniquely identifies the byte 0x85.
+Ordering members of one class cannot be justified by this theoretical model alone.
 
-The currently released [CNN Ascon script](DL-BSCA_DTCR+CNN_Ascon.py) and [TAME Ascon script](DL-BSCA_DTCR+TAME_Ascon.py) instead sort all 256 candidate scores and compute the position of the exact correct_key using np.where(tmp_idx == correct_key). This expression does not implement equivalence-class-aware GE. Their saved GE arrays should therefore be distinguished from the paper's class-aware interpretation unless that interpretation is applied in separate evaluation or post-processing. Ordering members of one class cannot be justified by this theoretical model alone.
-
-This limit applies to the stated three-Hamming-weight observation model and uniform input enumeration. Additional observations or input information may distinguish candidates that are equivalent here.
+We thank Shuai Lin of Wuhan University for identifying that the Ascon theoretical joint distribution model in Phase 1 cannot uniquely identify the correct key byte, but only the equivalence class containing it. In our TAME experiments, we did obtain the correct key byte. This was because floating-point noise happened to place 0x85 at the top of its equivalence class. For future experiments, we believe a more rigorous statement is: "For the Ascon GE results, a candidate in the correct key's equivalence class is counted as successful."
