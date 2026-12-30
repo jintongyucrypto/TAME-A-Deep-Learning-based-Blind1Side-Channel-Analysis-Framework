@@ -12,6 +12,8 @@ Blind SCA assumes the attacker has access only to unlabeled power traces during 
 2. **Phase 2 — Empirical Distribution via Labeling**: Select Points of Interest (PoIs) using CPA, then assign pseudo-labels to unlabeled traces via one of several labeling strategies (VA, slicing, GMM clustering, or DTCR-based clustering).
 3. **Phase 3 — Maximum Likelihood Key Recovery**: Compare the empirical distribution predicted by the DNN against the theoretical distribution for each key candidate using a log-likelihood ratio, accumulating scores over multiple traces to rank keys.
 
+For the Ascon-specific Phase 1 key-equivalence limit and the interpretation of its GE, see [Ascon Phase 1: Key Equivalence and Guessing Entropy](ASCON_PHASE1_EQUIVALENCE.md).
+
 The key contribution of this work is twofold:
 - **DTCR-based multi-point clustering** (labeling strategy `Mixture_DTCR`): replaces GMM with a Deep Temporal Clustering Representation encoder trained jointly with a K-means objective and a real/fake discriminator, yielding more accurate pseudo-labels for clustered traces.
 - **TAME (Trace-Adaptive Model Estimation)**: integrates Learning to Re-weight Examples (LRE) into the DNN training phase. A small set of clean, confidently-labeled traces (selected from cluster centers) is used as a validation signal to automatically learn per-sample weights, suppressing the influence of mislabeled training traces.
